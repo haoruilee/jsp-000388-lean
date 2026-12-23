@@ -27,14 +27,14 @@ sources:
   - T. F. Bloom (erdosproblems.com)
   type: web discussion
   location: 'https://www.erdosproblems.com/477'
-  relationship: formalizes
+  relationship: background
   note: Problem statement and greedy finite-avoidance criterion; statement matched to FormalConjectures/ErdosProblems/477.lean.
 - title: 'On tiling the integers with polynomial images'
   authors:
   - haoruilee
   type: original-proof
   location: 'https://github.com/haoruilee/jsp-000388-lean'
-  relationship: formalizes
+  relationship: other
   note: Self-contained clean-room elementary proof for k = 101 using only pure Mathlib v4.36.0.
 status:
   scope: 'Complete unconditional pure-Mathlib proof of Erdos477.erdos_477 and Erdos477.erdos_477.variants.monomial.'
