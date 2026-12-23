@@ -1,0 +1,78 @@
+name: "Verify Proof Commit A (ffb615b32b40)"
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-commit-a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: "Checkout immutable Proof Commit A (ffb615b32b40d9d6e6ec08b95d1dc8eeedef84ab)"
+        uses: actions/checkout@v4
+        with:
+          ref: ffb615b32b40d9d6e6ec08b95d1dc8eeedef84ab
+
+      - name: "Verify exact Commit A SHA"
+        run: |
+          test "$(git rev-parse HEAD)" = "ffb615b32b40d9d6e6ec08b95d1dc8eeedef84ab"
+          git status --short
+
+      - name: "Install elan and pinned Lean toolchain"
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" show
+
+      - name: "Hydrate Mathlib cache and build targets"
+        run: |
+          lake exe cache get
+          lake build JSP000388 Challenge Solution verification.SemanticBridge
+
+      - name: "Run --trust=0 -DwarningAsError=true on all 8 non-Challenge .lean files"
+        run: |
+          for f in \
+            JSP000388/Greedy.lean \
+            JSP000388/DetMethod.lean \
+            JSP000388/CurveBound.lean \
+            JSP000388/SurfaceBound.lean \
+            JSP000388/Main.lean \
+            JSP000388.lean \
+            verification/SemanticBridge.lean \
+            Solution.lean; do
+            echo "=== --trust=0 check: $f ==="
+            lake env lean --trust=0 -DwarningAsError=true "$f"
+          done
+
+      - name: "Run per-leaf leanchecker on all 7 non-Challenge leaf modules"
+        run: |
+          for m in \
+            JSP000388.Greedy \
+            JSP000388.DetMethod \
+            JSP000388.CurveBound \
+            JSP000388.SurfaceBound \
+            JSP000388.Main \
+            verification.SemanticBridge \
+            Solution; do
+            echo "=== leanchecker: $m ==="
+            lake env leanchecker "$m"
+          done
+
+      - name: "Verify '#print axioms' strictly standard on all 4 targets"
+        run: |
+          OUT=$(lake env lean --trust=0 --stdin <<'EOF'
+          import Solution
+          import verification.SemanticBridge
+          #print axioms Erdos477.erdos_477
+          #print axioms Erdos477.erdos_477.variants.monomial
+          #print axioms JSP000388Audit.ambient_erdos_477
+          #print axioms JSP000388Audit.ambient_erdos_477_monomial
+          EOF
+          )
+          echo "$OUT"
+          echo "$OUT" | grep -Fx "'Erdos477.erdos_477' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          echo "$OUT" | grep -Fx "'Erdos477.erdos_477.variants.monomial' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          echo "$OUT" | grep -Fx "'JSP000388Audit.ambient_erdos_477' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          echo "$OUT" | grep -Fx "'JSP000388Audit.ambient_erdos_477_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]"
