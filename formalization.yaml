@@ -1,0 +1,57 @@
+version: v0.4
+project:
+  name: 'JSP-000388: Additive Tiling Complements for Polynomial Images in ℤ (Erdős #477)'
+  description: 'Self-contained, pure-Mathlib Lean 4 formalization of Erdős Problem #477 (JSP-000388):
+    there exists a polynomial f ∈ ℤ[X] of degree at least 2 (specifically f(X) = X^101) and a set
+    A ⊆ ℤ such that every integer z has a unique representation z = a + f(n) with a ∈ A and n ∈ ℤ.
+    Also resolves the monomial variant Erdos477.erdos_477.variants.monomial. Proved via an
+    elementary greedy finite-avoidance criterion, the 2D and 1D p-adic determinant method
+    (D_surf = 4000, D_1d = 1000*d), Eisenstein irreducibility over ℂ[x][y], and an elementary
+    divisor bound for hyperbolas, yielding the sublinear bound O_c(T^(8585/10000)).'
+  authors:
+  - haoruilee
+  responsible_maintainers:
+  - haoruilee
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11B13
+  - 11D41
+  - 11P05
+  - 68V20
+sources:
+- title: 'Erdős Problem #477'
+  authors:
+  - T. F. Bloom (erdosproblems.com)
+  type: web discussion
+  location: 'https://www.erdosproblems.com/477'
+  relationship: formalizes
+  note: Problem statement and greedy finite-avoidance criterion; statement matched to FormalConjectures/ErdosProblems/477.lean.
+- title: 'On tiling the integers with polynomial images'
+  authors:
+  - haoruilee
+  type: original-proof
+  location: 'https://github.com/haoruilee/jsp-000388-lean'
+  relationship: formalizes
+  note: Self-contained clean-room elementary proof for k = 101 using only pure Mathlib v4.36.0.
+status:
+  scope: 'Complete unconditional pure-Mathlib proof of Erdos477.erdos_477 and Erdos477.erdos_477.variants.monomial.'
+  toolchain: leanprover/lean4:v4.36.0
+  target_theorems:
+  - Erdos477.erdos_477
+  - Erdos477.erdos_477.variants.monomial
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: AI coding agents under human direction and independent verification
+    prompting_notes: 'Directed, reviewed, and verified by @haoruilee; clean-room pure-Mathlib v4.36.0 proof with zero sorry, zero custom axioms, and zero native_decide.'
+review:
+  status: 'Pre-submission verification in progress; independent maintainer review pending.'
